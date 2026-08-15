@@ -1,0 +1,16 @@
+{
+  "name": "SellFast POS Web",
+  "short_name": "SellFast",
+  "description": "Sistema Inteligente de Punto de Venta para Celulares, Tablets y Computadoras",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#6C63FF",
+  "icons": [
+    {
+      "src": "https://img.icons8.com/isometric/512/pos-terminal.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

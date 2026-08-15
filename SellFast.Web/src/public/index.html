@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SellFast POS Web - Sistema de Punto de Venta Móvil & Tablet</title>
+  <meta name="description" content="Sistema Inteligente de Punto de Venta POS para Celulares, Tablets y Computadoras">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div id="app">
+    <!-- VISTA 1: AUTENTICACIÓN / LOGIN -->
+    <div id="auth-view" class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo-badge">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <h1 class="auth-title">SellFast POS Web</h1>
+          <p class="auth-subtitle">Ingresa a tu punto de venta inteligente</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-username">Usuario</label>
+            <input type="text" id="login-username" class="form-control" placeholder="Ej. admin, cajero, mesero" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Contraseña</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <div id="login-error" style="display: none; color: var(--accent-danger); font-size: 0.85rem; margin-bottom: 1rem; text-align: center;"></div>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">
+            <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión Segura
+          </button>
+        </form>
+
+        <!-- Accesos Rápidos de Prueba -->
+        <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <p class="form-label" style="text-align: center; margin-bottom: 0.5rem;">Accesos Rápidos de Prueba:</p>
+          <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="quickLogin('admin', 'admin123')">Admin</button>
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="quickLogin('cajero', 'cajero123')">Cajero</button>
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="quickLogin('mesero', 'mesero123')">Mesero</button>
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="quickLogin('cocina', 'mesero123')">Cocina</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 2: APLICACIÓN PRINCIPAL (PANEL CON SIDEBAR / BARRA INFERIOR) -->
+    <div id="main-view" class="app-shell" style="display: none;">
+      <!-- SIDEBAR LATERAL (Desktop & Tablet) -->
+      <aside class="app-sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo" id="sidebar-brand-logo-container">
+            <img id="sidebar-brand-logo-img" src="" alt="Logo" style="display: none; width: 32px; height: 32px; object-fit: contain;">
+            <i id="sidebar-brand-logo-icon" class="fa-solid fa-bolt" style="color: #fff;"></i>
+          </div>
+          <div>
+            <h3 id="sidebar-brand-name" style="font-size: 1.1rem; line-height: 1;">SellFast POS</h3>
+            <span id="sidebar-brand-eslogan" style="font-size: 0.75rem; color: var(--accent-neon);">v2.0 Web Edition</span>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-item active" data-target="pos-view">
+            <i class="fa-solid fa-cash-register"></i> Punto de Venta (POS)
+          </div>
+          <div class="nav-item admin-only" data-target="dashboard-view">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard & Analítica
+          </div>
+          <div class="nav-item" data-target="mesas-view">
+            <i class="fa-solid fa-utensils"></i> Mesas & Comandas
+          </div>
+          <div class="nav-item" data-target="cocina-view">
+            <i class="fa-solid fa-fire-burner"></i> Pantalla Cocina (KDS)
+          </div>
+          <div class="nav-item" data-target="caja-view">
+            <i class="fa-solid fa-vault"></i> Caja, Ingresos & Gastos
+          </div>
+          <div class="nav-item" data-target="productos-view">
+            <i class="fa-solid fa-box"></i> Productos & Inventario
+          </div>
+          <div class="nav-item admin-only" data-target="pasarelas-view">
+            <i class="fa-solid fa-credit-card"></i> Pasarelas de Pago
+          </div>
+          <div class="nav-item admin-only" data-target="personalizacion-view">
+            <i class="fa-solid fa-palette"></i> Personalización & Marca
+          </div>
+          <div class="nav-item admin-only" data-target="usuarios-view">
+            <i class="fa-solid fa-users-gear"></i> Control de Usuarios
+          </div>
+          <div class="nav-item admin-only" data-target="audit-view">
+            <i class="fa-solid fa-shield-halved"></i> Auditoría & Logs
+          </div>
+        </nav>
+
+        <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+          <button class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;" onclick="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
+          </button>
+        </div>
+      </aside>
+
+      <!-- CONTENIDO PRINCIPAL -->
+      <div class="app-content">
+        <!-- HEADER SUPERIOR -->
+        <header class="app-header">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <h2 id="current-view-title" style="font-size: 1.25rem;">Punto de Venta (POS)</h2>
+          </div>
+
+          <div class="header-user-info">
+            <div id="caja-status-pill" class="chip" style="background: rgba(0,217,166,0.15); color: var(--accent-neon); border-color: var(--accent-neon); display: none;">
+              <i class="fa-solid fa-circle-check"></i> Caja Abierta
+            </div>
+            <div id="user-avatar-circle" class="user-avatar" style="background-color: var(--accent-primary);">A</div>
+            <div>
+              <div id="user-display-name" style="font-weight: 600; font-size: 0.9rem;">Cargando...</div>
+              <span id="user-display-role" class="role-badge Administrador">Admin</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- SECCIÓN DE VISTAS DINÁMICAS -->
+        <main class="view-container">
+          
+          <!-- SUB-VISTA: PUNTO DE VENTA (POS) -->
+          <div id="pos-view" class="view-section" style="height: 100%;">
+            <div class="pos-layout">
+              <!-- SECCIÓN CATÁLOGO -->
+              <div class="catalog-section">
+                <div class="catalog-toolbar">
+                  <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="pos-search" class="search-input" placeholder="Buscar por producto o código barcode (USB/Cámara)...">
+                  </div>
+                </div>
+
+                <!-- CATEGORÍAS CHIPS -->
+                <div class="category-chips" id="category-chips">
+                  <div class="chip active" onclick="filterCategory('Todas')">Todas</div>
+                  <div class="chip" onclick="filterCategory('Comida')">Comida</div>
+                  <div class="chip" onclick="filterCategory('Bebida')">Bebidas</div>
+                  <div class="chip" onclick="filterCategory('Postre')">Postres</div>
+                </div>
+
+                <!-- PRODUCT GRID -->
+                <div class="product-grid" id="product-grid">
+                  <!-- Inyectado dinámicamente -->
+                </div>
+              </div>
+
+              <!-- SECCIÓN CARRITO / ORDEN -->
+              <div class="cart-section">
+                <div class="cart-header">
+                  <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-cart-shopping"></i> Orden Actual</h3>
+                  <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="clearCart()">
+                    <i class="fa-solid fa-trash-can"></i> Limpiar
+                  </button>
+                </div>
+
+                <div class="cart-items" id="cart-items-list">
+                  <div style="text-align: center; color: var(--text-muted); margin-top: 3rem;">
+                    <i class="fa-solid fa-basket-shopping" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.4;"></i>
+                    <p>No hay productos en la orden</p>
+                    <span style="font-size: 0.8rem;">Toca un producto para agregarlo</span>
+                  </div>
+                </div>
+
+                <div class="cart-footer">
+                  <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">$0.00</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Impuestos (IVA 19%):</span>
+                    <span id="cart-tax">$0.00</span>
+                  </div>
+                  <div class="summary-row total">
+                    <span>TOTAL:</span>
+                    <span id="cart-total" style="color: var(--accent-neon);">$0.00</span>
+                  </div>
+
+                  <button class="btn-pay" onclick="openPaymentModal()">
+                    <i class="fa-solid fa-receipt"></i> COBRAR VENTA
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: DASHBOARD DE ADMINISTRACIÓN & GRÁFICOS -->
+          <div id="dashboard-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0; font-size: 1.3rem;"><i class="fa-solid fa-chart-line" style="color: var(--accent-neon);"></i> Panel de Control & Analítica Negocio</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Métricas financieras, rendimiento de ventas y análisis de consumo</span>
+              </div>
+              
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <label style="font-size: 0.85rem; color: var(--text-muted);">Período:</label>
+                <select id="dashboard-period-select" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem;" onchange="loadDashboardStats()">
+                  <option value="hoy">Hoy</option>
+                  <option value="7dias">Últimos 7 Días</option>
+                  <option value="30dias" selected>Últimos 30 Días</option>
+                  <option value="todo">Histórico Completo</option>
+                </select>
+                <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="loadDashboardStats()">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- TARJETAS DE KPI -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(0, 217, 166, 0.15); color: var(--accent-neon);">
+                  <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+                <div class="kpi-content">
+                  <span class="kpi-title">Ventas Totales</span>
+                  <h2 id="kpi-total-ventas" class="kpi-value">$0.00</h2>
+                  <span id="kpi-cant-ventas" class="kpi-subtext">0 transacciones</span>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(108, 99, 255, 0.15); color: var(--accent-primary);">
+                  <i class="fa-solid fa-piggy-bank"></i>
+                </div>
+                <div class="kpi-content">
+                  <span class="kpi-title">Ganancia Neta</span>
+                  <h2 id="kpi-ganancia-neta" class="kpi-value">$0.00</h2>
+                  <span class="kpi-subtext">Ventas + Ingresos - Egresos</span>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(255, 159, 67, 0.15); color: var(--accent-warning);">
+                  <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div class="kpi-content">
+                  <span class="kpi-title">Ticket Promedio</span>
+                  <h2 id="kpi-ticket-promedio" class="kpi-value">$0.00</h2>
+                  <span class="kpi-subtext">Promedio por venta</span>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(238, 82, 83, 0.15); color: var(--accent-danger);">
+                  <i class="fa-solid fa-arrow-trend-down"></i>
+                </div>
+                <div class="kpi-content">
+                  <span class="kpi-title">Total Egresos / Gastos</span>
+                  <h2 id="kpi-total-egresos" class="kpi-value" style="color: var(--accent-danger);">$0.00</h2>
+                  <span id="kpi-ingresos-extra" class="kpi-subtext">+$0.00 Ingresos extra</span>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(52, 152, 219, 0.15); color: #3498db;">
+                  <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="kpi-content">
+                  <span class="kpi-title">Producto Estrella</span>
+                  <h2 id="kpi-prod-estrella" class="kpi-value" style="font-size: 1.3rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">-</h2>
+                  <span id="kpi-cant-prod-estrella" class="kpi-subtext">0 unidades vendidas</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN DE GRÁFICOS -->
+            <div class="charts-grid" style="margin-top: 1.5rem;">
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4><i class="fa-solid fa-chart-line"></i> Tendencia de Ventas por Día</h4>
+                </div>
+                <div class="chart-body">
+                  <canvas id="chart-ventas-dias"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4><i class="fa-solid fa-chart-pie"></i> Distribución por Métodos de Pago</h4>
+                </div>
+                <div class="chart-body">
+                  <canvas id="chart-metodos-pago"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4><i class="fa-solid fa-chart-bar"></i> Top 5 Productos más Vendidos</h4>
+                </div>
+                <div class="chart-body">
+                  <canvas id="chart-top-productos"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4><i class="fa-solid fa-clock"></i> Horas Pico de Actividad (Ventas por Hora)</h4>
+                </div>
+                <div class="chart-body">
+                  <canvas id="chart-horas-pico"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: MESAS & COMANDAS -->
+          <div id="mesas-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <h3>Control de Mesas & Atención</h3>
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Toca una mesa para cambiar su estado</span>
+            </div>
+            <div class="mesas-grid" id="mesas-grid">
+              <!-- Inyectado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: PANTALLA DE COCINA (KDS) -->
+          <div id="cocina-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0;"><i class="fa-solid fa-fire-burner" style="color: var(--accent-danger);"></i> Pantalla de Cocina (KDS Monitor)</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Monitor en tiempo real de pedidos y comandas para preparación</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <label style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; cursor: pointer; color: var(--text-muted);">
+                  <input type="checkbox" id="kds-auto-refresh" checked style="cursor: pointer;"> Auto-refresco (10s)
+                </label>
+                <button class="btn btn-secondary" style="font-size: 0.85rem;" onclick="loadCocinaOrders()">
+                  <i class="fa-solid fa-rotate"></i> Actualizar
+                </button>
+              </div>
+            </div>
+
+            <!-- FILTROS DE ESTADO KDS -->
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+              <button class="chip active" id="kds-filter-todos" onclick="filterKdsStatus('Todos')">
+                Todas (<span id="kds-count-todos">0</span>)
+              </button>
+              <button class="chip" id="kds-filter-pendiente" onclick="filterKdsStatus('Pendiente')" style="border-color: var(--accent-danger);">
+                🔥 Pendientes (<span id="kds-count-pendiente">0</span>)
+              </button>
+              <button class="chip" id="kds-filter-preparacion" onclick="filterKdsStatus('En Preparación')" style="border-color: var(--accent-warning);">
+                👨‍🍳 En Preparación (<span id="kds-count-preparacion">0</span>)
+              </button>
+              <button class="chip" id="kds-filter-listo" onclick="filterKdsStatus('Listo para Servir')" style="border-color: var(--accent-neon);">
+                ✅ Listas para Servir (<span id="kds-count-listo">0</span>)
+              </button>
+            </div>
+
+            <!-- GRID DE COMANDAS ACTIVAS -->
+            <div class="mesas-grid" id="cocina-orders-grid">
+              <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem;"></i><br><br>
+                Cargando comandas activas de cocina...
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: CAJA DIARIA & TURNOS -->
+          <div id="caja-view" class="view-section" style="display: none;">
+            <div id="caja-info-container">
+              <!-- Inyectado dinámicamente (Apertura / Estado Actual / Cierre) -->
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: PRODUCTOS & INVENTARIO -->
+          <div id="productos-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3>Catálogo de Productos</h3>
+              <button class="btn btn-primary admin-only" onclick="openNewProductModal()">
+                <i class="fa-solid fa-plus"></i> Nuevo Producto
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="productos-table-body">
+                  <!-- Inyectado dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: CONTROL DE USUARIOS & ACCESOS (ADMIN) -->
+          <div id="usuarios-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0;"><i class="fa-solid fa-users-gear" style="color: var(--accent-primary);"></i> Control de Usuarios & Permisos</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Administra cuentas, roles, políticas de acceso y seguridad</span>
+              </div>
+              <button class="btn btn-primary" onclick="openNewUserModal()">
+                <i class="fa-solid fa-user-plus"></i> Nuevo Usuario
+              </button>
+            </div>
+
+            <!-- TABLA DE USUARIOS -->
+            <div class="table-responsive" style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Email</th>
+                    <th>Rol de Acceso</th>
+                    <th>Estado</th>
+                    <th>Seguridad (Intentos)</th>
+                    <th>Fecha Registro</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="usuarios-table-body">
+                  <tr><td colspan="7" style="text-align: center;">Cargando usuarios...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: AUDITORÍA & BITÁCORA DE SEGURIDAD (ADMIN) -->
+          <div id="audit-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0;"><i class="fa-solid fa-shield-halved" style="color: var(--accent-neon);"></i> Bitácora de Auditoría & Seguridad</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Monitoreo en tiempo real de accesos, bloqueos y operaciones críticas</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-secondary" onclick="exportAuditLogsCSV()">
+                  <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                </button>
+                <button class="btn btn-secondary" style="color: var(--accent-danger); border-color: var(--accent-danger);" onclick="purgeOldAuditLogs()">
+                  <i class="fa-solid fa-trash-can"></i> Purgar Histórico (>30 días)
+                </button>
+              </div>
+            </div>
+
+            <!-- TARJETAS DE MÉTRICAS DE SEGURIDAD -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+              <div class="product-card" style="padding: 1rem;">
+                <span class="form-label">Total Registros Auditados</span>
+                <h3 id="audit-stat-total" style="margin: 0; color: var(--text-main);">0</h3>
+              </div>
+              <div class="product-card" style="padding: 1rem;">
+                <span class="form-label">Eventos Registrados Hoy</span>
+                <h3 id="audit-stat-hoy" style="margin: 0; color: var(--accent-neon);">0</h3>
+              </div>
+              <div class="product-card" style="padding: 1rem;">
+                <span class="form-label">Intentos de Login Fallidos</span>
+                <h3 id="audit-stat-fallidos" style="margin: 0; color: var(--accent-warning);">0</h3>
+              </div>
+              <div class="product-card" style="padding: 1rem;">
+                <span class="form-label">Bloqueos de Seguridad</span>
+                <h3 id="audit-stat-bloqueos" style="margin: 0; color: var(--accent-danger);">0</h3>
+              </div>
+            </div>
+
+            <!-- BARRA DE FILTROS AVANZADOS -->
+            <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+              <div style="flex: 1; min-width: 200px;">
+                <label class="form-label" style="margin-bottom: 0.2rem;">Buscar en detalles o IP</label>
+                <input type="text" id="audit-search-input" class="form-control" placeholder="Ej. Contraseña, 127.0.0.1, Venta..." oninput="filterAuditLogs()">
+              </div>
+              <div style="width: 180px;">
+                <label class="form-label" style="margin-bottom: 0.2rem;">Módulo</label>
+                <select id="audit-modulo-filter" class="form-control" onchange="loadAuditLogs()">
+                  <option value="Todos">Todos los Módulos</option>
+                  <option value="Autenticación">Autenticación</option>
+                  <option value="Usuarios">Usuarios</option>
+                  <option value="Seguridad">Seguridad</option>
+                  <option value="POS">POS / Ventas</option>
+                  <option value="Caja">Caja</option>
+                  <option value="Sistema">Sistema</option>
+                </select>
+              </div>
+              <div style="width: 180px;">
+                <label class="form-label" style="margin-bottom: 0.2rem;">Usuario</label>
+                <select id="audit-user-filter" class="form-control" onchange="loadAuditLogs()">
+                  <option value="Todos">Todos los Usuarios</option>
+                </select>
+              </div>
+              <div style="align-self: flex-end;">
+                <button class="btn btn-primary" onclick="loadAuditLogs()">
+                  <i class="fa-solid fa-filter"></i> Filtrar
+                </button>
+              </div>
+            </div>
+
+            <!-- TABLA DE AUDITORÍA -->
+            <div class="table-responsive" style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha & Hora</th>
+                    <th>Usuario</th>
+                    <th>Módulo</th>
+                    <th>Acción</th>
+                    <th>Detalles del Evento</th>
+                    <th>Dirección IP</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body">
+                  <tr><td colspan="6" style="text-align: center;">Cargando registros de auditoría...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: CONTROL DE PASARELAS DE PAGO (ADMIN) -->
+          <div id="pasarelas-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0;"><i class="fa-solid fa-credit-card" style="color: var(--accent-neon);"></i> Control & Configuración de Pasarelas de Pago</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Administra métodos de cobro digital, claves API, tokens y links QR para tus clientes</span>
+              </div>
+              <button class="btn btn-secondary" onclick="loadPasarelasConfig()">
+                <i class="fa-solid fa-rotate-right"></i> Recargar Configuración
+              </button>
+            </div>
+
+            <!-- GRID DE PASARELAS DE PAGO -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+
+              <!-- TARJETA 1: MERCADOPAGO -->
+              <div class="product-card" style="padding: 1.5rem; display: block; border-top: 4px solid #009EE3;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <img src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.19.5/mercadopago/logo__large.png" alt="MercadoPago" style="height: 28px;">
+                  </div>
+                  <label class="switch-container" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Habilitada:</span>
+                    <input type="checkbox" id="mp-activo" style="width: 18px; height: 18px; cursor: pointer;" checked>
+                  </label>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                  Permite cobros con tarjeta, PSE, saldo en cuenta y Códigos QR dinámicos en pesos.
+                </p>
+
+                <form onsubmit="savePasarelaConfig('mercadopago', event)">
+                  <div class="form-group">
+                    <label class="form-label">Entorno / Modo de Operación</label>
+                    <select id="mp-sandbox" class="form-control">
+                      <option value="1">🧪 Modo Sandbox (Pruebas / Simulación)</option>
+                      <option value="0">🚀 Modo Producción (Cobros Reales)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="mp-access-token">Access Token de MercadoPago</label>
+                    <input type="password" id="mp-access-token" class="form-control" placeholder="TEST-... o APP_USR-..." autocomplete="off">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="mp-public-key">Public Key (Clave Pública)</label>
+                    <input type="text" id="mp-public-key" class="form-control" placeholder="TEST-... o APP_USR-...">
+                  </div>
+
+                  <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.8rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-circle-info" style="color: var(--accent-neon);"></i> <strong>Webhook Notificación:</strong><br>
+                    <code>http://tudominio.com/api/pasarelas/webhook/mercadopago</code>
+                  </div>
+
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; background: #009EE3;">
+                      <i class="fa-solid fa-floppy-disk"></i> Guardar MercadoPago
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="testPasarelaLink('mercadopago')" title="Probar generación de link">
+                      <i class="fa-solid fa-vial"></i> Probar
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- TARJETA 2: PAYPAL -->
+              <div class="product-card" style="padding: 1.5rem; display: block; border-top: 4px solid #003087;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" style="height: 24px;">
+                  </div>
+                  <label class="switch-container" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Habilitada:</span>
+                    <input type="checkbox" id="pp-activo" style="width: 18px; height: 18px; cursor: pointer;" checked>
+                  </label>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                  Acepta pagos internacionales en USD, EUR y divisas globales con tarjeta o saldo PayPal.
+                </p>
+
+                <form onsubmit="savePasarelaConfig('paypal', event)">
+                  <div class="form-group">
+                    <label class="form-label">Entorno / Modo de Operación</label>
+                    <select id="pp-sandbox" class="form-control">
+                      <option value="1">🧪 Modo Sandbox (Pruebas)</option>
+                      <option value="0">🚀 Modo Live / Producción</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="pp-alias">Usuario PayPal.Me / Alias</label>
+                    <input type="text" id="pp-alias" class="form-control" placeholder="Ej. sellfastpos">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="pp-client-id">Client ID (API REST)</label>
+                    <input type="text" id="pp-client-id" class="form-control" placeholder="AXXXXXXXXXXXX...">
+                  </div>
+
+                  <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.8rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-circle-info" style="color: var(--accent-warning);"></i> <strong>Tip:</strong> Si configuras tu alias de PayPal.Me, los clientes podrán pagarte con un solo clic.
+                  </div>
+
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; background: #003087;">
+                      <i class="fa-solid fa-floppy-disk"></i> Guardar PayPal
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="testPasarelaLink('paypal')" title="Probar generación de link">
+                      <i class="fa-solid fa-vial"></i> Probar
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- TARJETA 3: TRANSFERENCIAS DIGITALES / QR BANCARIO -->
+              <div class="product-card" style="padding: 1.5rem; display: block; border-top: 4px solid var(--accent-neon);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-mobile-screen-button" style="font-size: 1.5rem; color: var(--accent-neon);"></i>
+                    <h4 style="margin: 0;">Transferencias Móviles & QR</h4>
+                  </div>
+                  <label class="switch-container" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Habilitada:</span>
+                    <input type="checkbox" id="tf-activo" style="width: 18px; height: 18px; cursor: pointer;" checked>
+                  </label>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                  Configura cuentas para transferencias directas (Nequi, Daviplata, SPEI, Pix, CBU o Alias bancario).
+                </p>
+
+                <form onsubmit="savePasarelaConfig('transferencia', event)">
+                  <div class="form-group">
+                    <label class="form-label" for="tf-cuenta">Número de Teléfono / Cuenta / Llave</label>
+                    <input type="text" id="tf-cuenta" class="form-control" placeholder="Ej. 300 123 4567 o Clabe 012345...">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="tf-instrucciones">Instrucciones para el Cliente</label>
+                    <textarea id="tf-instrucciones" class="form-control" rows="3" placeholder="Ej. Transfiere al Nequi 3001234567 y muestra el comprobante al mesero o cajero."></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Datos de Transferencia
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SUB-VISTA: PERSONALIZACIÓN & MARCA (ADMIN) -->
+          <div id="personalizacion-view" class="view-section" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 style="margin: 0;"><i class="fa-solid fa-palette" style="color: var(--accent-neon);"></i> Personalización Visual & Tickets Digitales</h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Adapta los colores, logotipo corporativo y el diseño del ticket para tu negocio</span>
+              </div>
+              <button class="btn btn-primary" onclick="savePersonalizacion(event)">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+
+              <!-- COLUMNA 1: PALETAS DE COLOR Y LOGO -->
+              <div>
+                <!-- PALETAS PREESTABLECIDAS -->
+                <div class="product-card" style="padding: 1.25rem; display: block; margin-bottom: 1.5rem;">
+                  <h4 style="margin: 0 0 1rem 0;"><i class="fa-solid fa-swatchbook"></i> Temas & Paletas Rápidas</h4>
+                  <div class="theme-presets-grid">
+                    <div class="theme-preset-btn" onclick="applyThemePreset('#6C63FF', '#00D9A6', '#0F172A')">
+                      <div class="theme-color-dots">
+                        <div class="color-dot" style="background: #6C63FF;"></div>
+                        <div class="color-dot" style="background: #00D9A6;"></div>
+                        <div class="color-dot" style="background: #0F172A;"></div>
+                      </div>
+                      <span style="font-size: 0.75rem; font-weight: 600;">Cyber Neon</span>
+                    </div>
+
+                    <div class="theme-preset-btn" onclick="applyThemePreset('#10B981', '#F59E0B', '#064E3B')">
+                      <div class="theme-color-dots">
+                        <div class="color-dot" style="background: #10B981;"></div>
+                        <div class="color-dot" style="background: #F59E0B;"></div>
+                        <div class="color-dot" style="background: #064E3B;"></div>
+                      </div>
+                      <span style="font-size: 0.75rem; font-weight: 600;">Emerald Bistro</span>
+                    </div>
+
+                    <div class="theme-preset-btn" onclick="applyThemePreset('#3B82F6', '#06B6D4', '#0B132B')">
+                      <div class="theme-color-dots">
+                        <div class="color-dot" style="background: #3B82F6;"></div>
+                        <div class="color-dot" style="background: #06B6D4;"></div>
+                        <div class="color-dot" style="background: #0B132B;"></div>
+                      </div>
+                      <span style="font-size: 0.75rem; font-weight: 600;">Oceanic Pro</span>
+                    </div>
+
+                    <div class="theme-preset-btn" onclick="applyThemePreset('#EF4444', '#F59E0B', '#18181B')">
+                      <div class="theme-color-dots">
+                        <div class="color-dot" style="background: #EF4444;"></div>
+                        <div class="color-dot" style="background: #F59E0B;"></div>
+                        <div class="color-dot" style="background: #18181B;"></div>
+                      </div>
+                      <span style="font-size: 0.75rem; font-weight: 600;">Ruby Grill</span>
+                    </div>
+
+                    <div class="theme-preset-btn" onclick="applyThemePreset('#F59E0B', '#10B981', '#1E1B18')">
+                      <div class="theme-color-dots">
+                        <div class="color-dot" style="background: #F59E0B;"></div>
+                        <div class="color-dot" style="background: #10B981;"></div>
+                        <div class="color-dot" style="background: #1E1B18;"></div>
+                      </div>
+                      <span style="font-size: 0.75rem; font-weight: 600;">Amber Gold</span>
+                    </div>
+                  </div>
+
+                  <!-- SELECTORES MANUALES -->
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <div>
+                      <label class="form-label">Color Primario</label>
+                      <div class="color-picker-box">
+                        <input type="color" id="cfg-color-primario" class="color-input-circle" value="#6C63FF" oninput="updateLiveThemeColors()">
+                        <input type="text" id="cfg-color-primario-hex" class="form-control" value="#6C63FF" style="font-size: 0.85rem;" oninput="syncColorInput('cfg-color-primario', this.value)">
+                      </div>
+                    </div>
+                    <div>
+                      <label class="form-label">Color Acento (Secundario)</label>
+                      <div class="color-picker-box">
+                        <input type="color" id="cfg-color-secundario" class="color-input-circle" value="#00D9A6" oninput="updateLiveThemeColors()">
+                        <input type="text" id="cfg-color-secundario-hex" class="form-control" value="#00D9A6" style="font-size: 0.85rem;" oninput="syncColorInput('cfg-color-secundario', this.value)">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- LOGO E IDENTIDAD -->
+                <div class="product-card" style="padding: 1.25rem; display: block;">
+                  <h4 style="margin: 0 0 1rem 0;"><i class="fa-solid fa-store"></i> Identidad del Negocio & Logotipo</h4>
+                  
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-nombre-negocio">Nombre del Establecimiento</label>
+                    <input type="text" id="cfg-nombre-negocio" class="form-control" placeholder="SellFast POS" oninput="updateLiveTicketPreview()">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-eslogan">Eslogan / Subtítulo</label>
+                    <input type="text" id="cfg-eslogan" class="form-control" placeholder="Vende rápido, crece más" oninput="updateLiveTicketPreview()">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Logotipo de la Empresa</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                      <input type="text" id="cfg-logo-url" class="form-control" placeholder="https://mi-dominio.com/logo.png o subir imagen" oninput="updateLiveTicketPreview()">
+                      <label class="btn btn-secondary" style="cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-upload"></i> Subir
+                        <input type="file" id="cfg-logo-file" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
+                      </label>
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Recomendado: Formato PNG transparente (máx. 500x200px)</span>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                    <div class="form-group">
+                      <label class="form-label" for="cfg-nit">NIT / RUT / CIF</label>
+                      <input type="text" id="cfg-nit" class="form-control" placeholder="900.123.456-7" oninput="updateLiveTicketPreview()">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfg-telefono">Teléfono / WhatsApp</label>
+                      <input type="text" id="cfg-telefono" class="form-control" placeholder="+57 300 000 0000" oninput="updateLiveTicketPreview()">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-direccion">Dirección Física</label>
+                    <input type="text" id="cfg-direccion" class="form-control" placeholder="Calle Principal #123" oninput="updateLiveTicketPreview()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA 2: TICKET DIGITAL & VISTA PREVIA TÉRMICA -->
+              <div>
+                <div class="product-card" style="padding: 1.25rem; display: block;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4 style="margin: 0;"><i class="fa-solid fa-receipt"></i> Configuración de Ticket Digital</h4>
+                    <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;" onclick="printSampleTicket()">
+                      <i class="fa-solid fa-print"></i> Probar Impresión
+                    </button>
+                  </div>
+
+                  <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="cfg-mostrar-logo-ticket" style="width: 18px; height: 18px; cursor: pointer;" checked onchange="updateLiveTicketPreview()">
+                    <label for="cfg-mostrar-logo-ticket" style="font-size: 0.85rem; cursor: pointer; color: var(--text-main);">Mostrar Logotipo en el Encabezado del Ticket</label>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfg-pie-ticket">Mensaje de Agradecimiento (Pie de Página)</label>
+                    <input type="text" id="cfg-pie-ticket" class="form-control" placeholder="¡Gracias por su compra! Vuelva pronto." oninput="updateLiveTicketPreview()">
+                  </div>
+
+                  <!-- SIMULADOR VISUAL EN VIVO DE TICKET -->
+                  <div style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-top: 1rem;">
+                    <p style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+                      <i class="fa-solid fa-eye"></i> Vista Previa del Ticket Impreso / Digital:
+                    </p>
+
+                    <div id="thermal-ticket-box" class="thermal-ticket-preview">
+                      <div id="ticket-logo-container" style="text-align: center;">
+                        <img id="preview-ticket-logo" src="https://dummyimage.com/120x40/000/fff&text=SELLFAST" alt="Logo" class="ticket-header-logo">
+                      </div>
+
+                      <div style="text-align: center;">
+                        <strong id="preview-ticket-title" style="font-size: 1.1rem; text-transform: uppercase;">SELLFAST POS</strong>
+                        <div id="preview-ticket-eslogan" style="font-size: 0.75rem;">Vende rápido, crece más</div>
+                        <div id="preview-ticket-nit" style="font-size: 0.75rem;">NIT: 900.123.456-7</div>
+                        <div id="preview-ticket-dir" style="font-size: 0.75rem;">Calle Principal #123</div>
+                        <div id="preview-ticket-tel" style="font-size: 0.75rem;">Tel: +57 300 000 0000</div>
+                      </div>
+
+                      <div class="ticket-divider"></div>
+
+                      <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                        <span>Factura: <strong>POS-DEMO-001</strong></span>
+                        <span>Mesa: <strong>#4</strong></span>
+                      </div>
+                      <div style="font-size: 0.75rem; color: #4b5563;">Fecha: 14/08/2026 23:15</div>
+
+                      <div class="ticket-divider"></div>
+
+                      <table class="ticket-table">
+                        <thead>
+                          <tr>
+                            <th>Cant</th>
+                            <th>Descripción</th>
+                            <th style="text-align: right;">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="qty">1</td>
+                            <td>Hamburguesa Especial</td>
+                            <td class="price">$22.000</td>
+                          </tr>
+                          <tr>
+                            <td class="qty">2</td>
+                            <td>Jugo Natural</td>
+                            <td class="price">$12.000</td>
+                          </tr>
+                        </tbody>
+                      </table>
+
+                      <div class="ticket-divider"></div>
+
+                      <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                        <span>Subtotal:</span>
+                        <span>$28.571</span>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                        <span>IVA (19%):</span>
+                        <span>$5.429</span>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; margin-top: 0.2rem;">
+                        <span>TOTAL:</span>
+                        <span id="preview-ticket-total">$34.000</span>
+                      </div>
+                      <div style="font-size: 0.75rem; color: #4b5563; margin-top: 0.2rem;">
+                        Método: <strong>MercadoPago (QR)</strong>
+                      </div>
+
+                      <div class="ticket-divider"></div>
+
+                      <!-- QR DEL TICKET -->
+                      <div style="text-align: center; margin: 0.5rem 0;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=SellFast-POS-DEMO-001" alt="QR" style="width: 80px; height: 80px; display: inline-block;">
+                        <div style="font-size: 0.65rem; color: #6b7280; margin-top: 0.2rem;">Verifica tu factura en línea</div>
+                      </div>
+
+                      <div class="ticket-divider"></div>
+
+                      <div id="preview-ticket-pie" style="text-align: center; font-size: 0.75rem; font-style: italic;">
+                        ¡Gracias por su compra! Vuelva pronto.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </main>
+      </div>
+
+      <!-- BARRA DE NAVEGACIÓN INFERIOR PARA MÓVILES (< 768px) -->
+      <nav class="mobile-bottom-nav">
+        <div class="bottom-nav-item active" data-target="pos-view">
+          <i class="fa-solid fa-cash-register"></i>
+          <span>POS</span>
+        </div>
+        <div class="bottom-nav-item" data-target="mesas-view">
+          <i class="fa-solid fa-utensils"></i>
+          <span>Mesas</span>
+        </div>
+        <div class="bottom-nav-item" data-target="cocina-view">
+          <i class="fa-solid fa-fire-burner"></i>
+          <span>Cocina</span>
+        </div>
+        <div class="bottom-nav-item" data-target="caja-view">
+          <i class="fa-solid fa-vault"></i>
+          <span>Caja</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- MODAL DE PAGO / COBRO -->
+    <div id="payment-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2>Cobrar Venta</h2>
+          <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem;" onclick="closeModal('payment-modal')">✕</button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 1.5rem; background: var(--bg-card); padding: 1rem; border-radius: var(--radius-md);">
+          <span style="font-size: 0.9rem; color: var(--text-muted);">Monto Total a Pagar</span>
+          <h1 id="payment-modal-total" style="font-size: 2.5rem; color: var(--accent-neon);">$0.00</h1>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Método de Pago</label>
+          <select id="payment-method-select" class="form-control" onchange="togglePaymentMethodOptions(this.value)">
+            <option value="Efectivo">💵 Efectivo</option>
+            <option value="Tarjeta">💳 Tarjeta Débito / Crédito</option>
+            <option value="Transferencia">📱 Transferencia (Nequi / Daviplata / SPEI)</option>
+            <option value="MercadoPago">💙 MercadoPago (Link / Código QR)</option>
+            <option value="PayPal">💛 PayPal Checkout (Link / Código QR)</option>
+          </select>
+        </div>
+
+        <button class="btn-pay" onclick="processSale()">
+          <i class="fa-solid fa-check"></i> PROCESAR VENTA E IMPRIMIR
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL DE COBRO DIGITAL CON PASARELA (LINK & CÓDIGO QR) -->
+    <div id="pasarela-modal" class="modal-overlay">
+      <div class="modal-content" style="text-align: center; max-width: 480px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 id="pasarela-modal-title"><i class="fa-solid fa-qrcode"></i> Cobro por Link / QR</h3>
+          <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem;" onclick="closeModal('pasarela-modal')">✕</button>
+        </div>
+
+        <div style="background: var(--bg-card); padding: 1.2rem; border-radius: var(--radius-md); margin-bottom: 1.2rem; border: 1px solid var(--border-color);">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Monto Total a Cobrar</span>
+          <h1 id="pasarela-modal-monto" style="font-size: 2.2rem; color: var(--accent-neon); margin: 0.3rem 0;">$0.00</h1>
+          <span id="pasarela-modal-ref" style="font-size: 0.8rem; color: var(--text-muted); font-family: monospace;">Ref: POS-2026-0000</span>
+        </div>
+
+        <!-- CÓDIGO QR VISUAL -->
+        <div style="margin-bottom: 1.2rem;">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Escanea con la app del banco o celular:</p>
+          <div style="background: #fff; padding: 0.8rem; display: inline-block; border-radius: var(--radius-md); border: 2px solid var(--accent-primary);">
+            <img id="pasarela-qr-img" src="" alt="Código QR de Pago" style="width: 200px; height: 200px; display: block; margin: 0 auto;">
+          </div>
+        </div>
+
+        <!-- LINK COPIABLE -->
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="pasarela-link-input" class="form-control" readonly style="font-size: 0.8rem;">
+            <button class="btn btn-secondary" onclick="copyPasarelaLink()">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <!-- ACCIONES RÁPIDAS -->
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem;">
+          <a id="pasarela-wa-btn" href="#" target="_blank" class="btn" style="background-color: #25D366; color: #fff; text-decoration: none; padding: 0.8rem;">
+            <i class="fa-brands fa-whatsapp"></i> Enviar Link por WhatsApp al Cliente
+          </a>
+          <a id="pasarela-open-btn" href="#" target="_blank" class="btn btn-secondary" style="padding: 0.7rem; font-size: 0.85rem;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Link de Cobro Directo
+          </a>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%; padding: 0.9rem; background: var(--accent-neon); color: var(--text-dark);" onclick="confirmPasarelaPayment()">
+          <i class="fa-solid fa-circle-check"></i> CONFIRMAR PAGO RECIBIDO Y COMPLETAR VENTA
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL REGISTRO DE INGRESOS Y EGRESOS DE CAJA -->
+    <div id="movimiento-modal" class="modal-overlay">
+      <div class="modal-content" style="max-width: 500px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 id="movimiento-modal-title">Registrar Movimiento de Caja</h3>
+          <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem;" onclick="closeModal('movimiento-modal')">✕</button>
+        </div>
+
+        <form id="movimiento-form" onsubmit="saveMovimiento(event)">
+          <input type="hidden" id="mov-tipo" value="Egreso">
+
+          <div class="form-group">
+            <label class="form-label">Tipo de Movimiento</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" id="btn-tipo-egreso" class="btn btn-primary" style="flex: 1; background: var(--accent-danger);" onclick="setMovimientoTipo('Egreso')">
+                <i class="fa-solid fa-minus-circle"></i> Egreso / Gasto
+              </button>
+              <button type="button" id="btn-tipo-ingreso" class="btn btn-secondary" style="flex: 1;" onclick="setMovimientoTipo('Ingreso')">
+                <i class="fa-solid fa-plus-circle"></i> Ingreso Extra
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mov-categoria">Categoría</label>
+            <select id="mov-categoria" class="form-control" required>
+              <option value="Compra Insumos">🛒 Compra de Insumos / Materia Prima</option>
+              <option value="Pago Servicios">💡 Pago de Servicios Públicos / Internet</option>
+              <option value="Sueldos">👨‍🍳 Pago de Sueldos / Jornales</option>
+              <option value="Retiro Efectivo">🏦 Retiro de Efectivo de Caja</option>
+              <option value="Aporte Extra">💰 Aporte Extra de Dinero / Base</option>
+              <option value="Otro">📌 Otro Concepto</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mov-monto">Monto ($)</label>
+            <input type="number" step="0.01" id="mov-monto" class="form-control" placeholder="Ej. 25000" required min="0.01">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mov-concepto">Descripción / Concepto</label>
+            <input type="text" id="mov-concepto" class="form-control" placeholder="Ej. Compra de servilletas y pan de hamburguesa" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mov-comprobante">Nº Comprobante / Factura (Opcional)</label>
+            <input type="text" id="mov-comprobante" class="form-control" placeholder="Ej. FAC-00129">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Movimiento de Caja
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL CREAR / EDITAR USUARIO -->
+    <div id="usuario-modal" class="modal-overlay">
+      <div class="modal-content" style="max-width: 500px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 id="usuario-modal-title"><i class="fa-solid fa-user-gear"></i> Nuevo Usuario</h3>
+          <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem;" onclick="closeModal('usuario-modal')">✕</button>
+        </div>
+
+        <form id="usuario-form" onsubmit="saveUser(event)">
+          <input type="hidden" id="user-edit-id" value="">
+
+          <div class="form-group">
+            <label class="form-label" for="user-nombre-usuario">Nombre de Usuario (Login)</label>
+            <input type="text" id="user-nombre-usuario" class="form-control" placeholder="Ej. mesero2, supervisor" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="user-nombre-completo">Nombre y Apellido</label>
+            <input type="text" id="user-nombre-completo" class="form-control" placeholder="Ej. Carlos Mendoza" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="user-email">Correo Electrónico</label>
+            <input type="email" id="user-email" class="form-control" placeholder="carlos@sellfast.app">
+          </div>
+
+          <div id="user-password-group" class="form-group">
+            <label class="form-label" for="user-password">Contraseña Inicial</label>
+            <input type="password" id="user-password" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="user-rol">Rol de Acceso / Permisos</label>
+            <select id="user-rol" class="form-control" required>
+              <option value="Administrador">👑 Administrador (Acceso total al sistema)</option>
+              <option value="Cajero">💵 Cajero (POS, Cobro, Caja Diaria)</option>
+              <option value="Mesero">🍽️ Mesero (Mesas, Comandas, Pedidos)</option>
+              <option value="Cocina">👨‍🍳 Pantalla Cocina (KDS Monitor)</option>
+              <option value="Supervisor">🛡️ Supervisor (Anulaciones, Reportes, POS)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Usuario
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL RESTABLECER CONTRASEÑA -->
+    <div id="user-password-modal" class="modal-overlay">
+      <div class="modal-content" style="max-width: 420px; text-align: center;">
+        <div style="font-size: 2.5rem; color: var(--accent-warning); margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3>Restablecer Contraseña</h3>
+        <p id="user-pwd-target-name" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Usuario: <strong>admin</strong></p>
+
+        <form id="reset-pwd-form" onsubmit="savePasswordReset(event)">
+          <input type="hidden" id="reset-pwd-user-id" value="">
+
+          <div class="form-group" style="text-align: left;">
+            <label class="form-label" for="reset-pwd-input">Nueva Contraseña</label>
+            <input type="password" id="reset-pwd-input" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('user-password-modal')">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              <i class="fa-solid fa-lock"></i> Actualizar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL DE COMPROBANTE TICKET / WHATSAPP -->
+    <div id="receipt-modal" class="modal-overlay">
+      <div class="modal-content" style="text-align: center; max-width: 440px;">
+        <div style="font-size: 2.8rem; color: var(--accent-neon); margin-bottom: 0.3rem;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 style="margin-bottom: 0.2rem;">¡Venta Exitosa!</h3>
+        <p id="receipt-tx-number" style="color: var(--text-muted); font-family: monospace; font-size: 0.95rem; margin-bottom: 1rem;">POS-2026-0001</p>
+
+        <!-- TICKET DIGITAL DINÁMICO EN EL MODAL -->
+        <div id="sale-digital-ticket" class="thermal-ticket-preview" style="margin-bottom: 1.25rem; text-align: left;">
+          <!-- Generado dinámicamente -->
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem;">
+          <button class="btn btn-primary" onclick="printCurrentSaleTicket()" style="padding: 0.8rem;">
+            <i class="fa-solid fa-print"></i> Imprimir Ticket PDF / Térmico
+          </button>
+          <a id="whatsapp-share-btn" href="#" target="_blank" class="btn" style="background-color: #25D366; color: #fff; text-decoration: none; padding: 0.8rem;">
+            <i class="fa-brands fa-whatsapp"></i> Enviar Comprobante Digital por WhatsApp
+          </a>
+        </div>
+
+        <button class="btn btn-secondary" style="width: 100%; padding: 0.7rem;" onclick="closeModal('receipt-modal')">
+          Siguiente Venta
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

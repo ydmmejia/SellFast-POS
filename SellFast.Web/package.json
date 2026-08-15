@@ -1,0 +1,33 @@
+{
+  "name": "sellfast-web",
+  "version": "2.0.0",
+  "description": "SellFast POS Web - Sistema de Punto de Venta inteligente para Celulares, Tablets y Desktops",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "pos",
+    "punto-de-venta",
+    "mobile",
+    "tablet",
+    "pwa",
+    "express",
+    "sqlite",
+    "security"
+  ],
+  "author": "SellFast POS Team",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

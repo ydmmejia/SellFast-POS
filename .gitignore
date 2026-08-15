@@ -1,6 +1,22 @@
 # Dependencies
 /packages/
-/node_modules/
+node_modules/
+**/node_modules/
+
+# Environment and secrets
+.env
+**/.env
+!.env.example
+
+# Local database files
+*.db
+*.db3
+*.sqbpro
+*.sqlite
+*.sqlite3
+SellFast.Web/data/
+**/data/*.sqlite
+**/data/*.sqlite*
 
 # Visual Studio temporary files, build results, and caches
 .vs/
@@ -27,13 +43,6 @@ bld/
 # Roslyn and analyzers
 .recommenders/
 *.ruleset
-
-# Local database files
-*.db
-*.db3
-*.sqbpro
-*.sqlite
-*.sqlite3
 
 # Other
 *.log

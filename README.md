@@ -122,6 +122,30 @@ Para negocios con alto flujo simultaneo de ventas y multiples comanderos actuand
 
 ---
 
+## 🌐 SellFast POS Web & PWA Edition (v2.0)
+
+**SellFast.Web** es la versión web responsive y PWA instalable desarrollada en **Node.js, Express y SQLite**, diseñada para operar en cualquier dispositivo móvil (Android / iOS), tablets y navegadores modernos.
+
+### 🌟 Características de la Edición Web:
+- **Dashboard & Gráficos con Chart.js**: Métricas en vivo (Ventas por Día, Métodos de Pago, Top Productos, Horas Pico).
+- **Control de Ingresos y Egresos (Caja Diaria)**: Balance real de caja con arqueo y registro de gastos.
+- **Pasarelas de Pago Digitales**: Generación instantánea de enlaces de cobro y códigos QR para **MercadoPago**, **PayPal** y transferencias móviles.
+- **Control de Usuarios & Seguridad (RBAC)**: Gestión de roles, restablecimiento de contraseñas y desbloqueo de cuentas.
+- **Auditoría & Logs de Seguridad**: Métricas en vivo, filtros por módulo/usuario y exportación a CSV.
+- **Personalización Visual & Tickets**: Selector de temas, colores primarios/secundarios, carga de logo y diseñador de tickets digitales.
+- **Pantalla de Cocina (KDS Monitor)**: Control de comandas en tiempo real con avance de estados (*Pendiente ➔ En Preparación ➔ Listo para Servir ➔ Entregado*).
+- **PWA & Modo Offline**: Service Worker con caché optimizada para instalar como app nativa en Android, iOS y Desktop.
+
+### 🚀 Ejecución de SellFast Web:
+```bash
+cd SellFast.Web
+npm install
+npm start
+```
+Abre en tu navegador: `http://localhost:3000` (Usuario: `admin` | Clave: `admin123`).
+
+---
+
 ## Contribuciones (Open Source)
 
 Las contribuciones son bienvenidas. Si deseas agregar nuevos formatos fiscales o caracteristicas:
